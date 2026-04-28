@@ -1,5 +1,5 @@
 # bump: cbxp-version /CBXP_VERSION="(.*)"/ https://github.com/ambitus/cbxp.git|semver:*
-CBXP_VERSION="0.0.3"
+CBXP_VERSION="v0.0.3"
 
 ###
 ### Build control file for the cbxp port
