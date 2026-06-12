@@ -1,5 +1,5 @@
 # bump: cbxp-version /CBXP_VERSION="(.*)"/ https://github.com/ambitus/cbxp.git|semver:*
-CBXP_VERSION="0.0.3"
+CBXP_VERSION="0.0.4"
 
 ###
 ### Build control file for the cbxp port
@@ -26,14 +26,15 @@ export ZOPEN_SYSTEM_PREREQ="zos31"
 ### Settings for CMake build system
 export ZOPEN_COMP=OPENXL
 export ZOPEN_CONFIGURE="cmake"
-export ZOPEN_CONFIGURE_OPTS="-B . --install-prefix \"\$ZOPEN_INSTALL_DIR/\" ."
+export ZOPEN_CONFIGURE_OPTS="-B ../build --install-prefix \"\$ZOPEN_INSTALL_DIR/\" ."
 export ZOPEN_MAKE="cmake"
-export ZOPEN_MAKE_OPTS="--build . --parallel \$ZOPEN_NUM_JOBS --config Release"
+export ZOPEN_MAKE_OPTS="--build ../build --parallel \$ZOPEN_NUM_JOBS --config Release"
 export ZOPEN_MAKE_MINIMAL=Y
-export ZOPEN_INSTALL="zopen_custom_install"
+export ZOPEN_INSTALL="cmake"
+export ZOPEN_INSTALL_OPTS="--install ../build"
 # ZOPEN_CHECK is often 'ctest' or a custom function.
 export ZOPEN_CHECK="cmake"
-export ZOPEN_CHECK_OPTS="--build . --target test"
+export ZOPEN_CHECK_OPTS="--build ../build --target test"
 
 
 ###
@@ -41,14 +42,14 @@ export ZOPEN_CHECK_OPTS="--build . --target test"
 ###
 
 zopen_check_results() {
-  dir="$1" 
-  pfx="$2" 
+  dir="$1"
+  pfx="$2"
   chk="$1/$2_check.log"
-  # Add logic to extract the test results here. 
+  # Add logic to extract the test results here.
   failures=$(grep "Unexpected" ${chk} | wc -l | xargs)
   totalTests=$(cat tests/test.sh | grep "^run_with_expected.*./dist/cbxp" | wc -l | xargs)
-  echo "actualFailures:${failures}" 
-  echo "totalTests:${totalTests}" 
+  echo "actualFailures:${failures}"
+  echo "totalTests:${totalTests}"
   echo "expectedFailures:0"
   echo "expectedTotalTests:${totalTests}"
 }
@@ -73,16 +74,6 @@ fi
 ZZ
 }
 
-zopen_custom_install() {
-  mkdir -p "${ZOPEN_INSTALL_DIR}/bin" \
-           "${ZOPEN_INSTALL_DIR}/lib" \
-           "${ZOPEN_INSTALL_DIR}/include"
-  cp "${PWD}/LICENSE" "${ZOPEN_INSTALL_DIR}/"
-  cp "${PWD}/NOTICES" "${ZOPEN_INSTALL_DIR}/"
-  cp "${PWD}/dist/cbxp" "${ZOPEN_INSTALL_DIR}/bin/"
-  cp "${PWD}/dist/libcbxp.a" "${ZOPEN_INSTALL_DIR}/lib/"
-  cp "${PWD}/cbxp/cbxp.h" "${ZOPEN_INSTALL_DIR}/include/"
-}
 
 ###
 ### Optional User-Supplied Hooks (uncomment to use)
@@ -144,4 +135,3 @@ zopen_custom_install() {
 #zopen_pre_terminate(){
 #  ## This function runs before 'zopen build' terminates.
 #}
-
